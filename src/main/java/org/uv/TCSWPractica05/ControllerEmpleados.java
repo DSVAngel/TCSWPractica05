@@ -4,10 +4,15 @@
  */
 package org.uv.TCSWPractica05;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -79,7 +84,19 @@ public class ControllerEmpleados {
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(value = HttpStatus.INTERNAL_SERVER_ERROR, reason = "Error message")
-    public void handleError() {
+    public Map<String, Object> handleError(Exception ex) {
+
+        // Log del error
+        Logger.getLogger(getClass().getName())
+                .log(Level.SEVERE, "Error interno", ex);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", 500);
+        body.put("error", "Internal Server Error");
+        body.put("message", ex.getMessage());
+        body.put("timestamp", LocalDateTime.now());
+
+        return body;
     }
 
 }
